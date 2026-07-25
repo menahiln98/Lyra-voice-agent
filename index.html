@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lyra</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(145deg, #fce8f0 0%, #f3ecfb 50%, #e8eefb 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding-top: 48px;
+      padding-bottom: 8px;
+      text-align: center;
+    }
+
+    .mic-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e8a0c0 0%, #c47fb8 100%);
+      box-shadow: 0 8px 28px rgba(180,100,180,0.30);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #3b1f5e;
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #9b7abf;
+    }
+
+    .btn-area {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #recordBtn {
+      width: 196px; height: 60px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #d47db5 0%, #a660c8 100%);
+      box-shadow: 0 6px 22px rgba(160,80,190,0.32);
+      transition: transform 0.15s, box-shadow 0.15s;
+      user-select: none;
+    }
+
+    #recordBtn.recording {
+      background: linear-gradient(135deg, #c96ea8, #a94fbf);
+      box-shadow: 0 0 0 8px rgba(180,80,160,0.18), 0 8px 24px rgba(160,60,180,0.35);
+    }
+
+    #recordBtn:active { transform: scale(0.95); }
+
+    .status-text {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #b07acc;
+    }
+
+    .bars { display: flex; gap: 3px; align-items: flex-end; height: 16px; }
+    .bar {
+      width: 4px; border-radius: 4px;
+      background: rgba(255,255,255,0.85);
+      height: 100%;
+      animation: bar 0.7s ease-in-out infinite;
+    }
+    .bar:nth-child(2) { animation-delay: 0.12s; }
+    .bar:nth-child(3) { animation-delay: 0.24s; }
+    .bar:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes bar {
+      0%,100% { transform: scaleY(0.3); }
+      50%      { transform: scaleY(1); }
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .messages {
+      width: 100%;
+      max-width: 620px;
+      padding: 0 20px;
+      margin-top: 32px;
+      margin-bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+    }
+    .msg-row.user  { justify-content: flex-end; }
+    .msg-row.agent { justify-content: flex-start; }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+    .avatar.agent-av {
+      background: linear-gradient(135deg, #d47db5, #a660c8);
+      box-shadow: 0 2px 8px rgba(160,80,190,0.25);
+      color: white;
+      margin-right: 10px;
+    }
+    .avatar.user-av {
+      background: linear-gradient(135deg, #f3d6e8, #e2c8f5);
+      margin-left: 10px;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #3b1f5e;
+    }
+    .bubble.user {
+      border-radius: 20px 20px 6px 20px;
+      background: linear-gradient(135deg, #f3d6e8 0%, #e8d0f5 100%);
+      box-shadow: 0 2px 12px rgba(180,100,190,0.15);
+    }
+    .bubble.agent {
+      border-radius: 20px 20px 20px 6px;
+      background: white;
+      box-shadow: 0 2px 12px rgba(100,80,140,0.10);
+      border: 1px solid rgba(200,170,230,0.4);
+    }
+
+    .dots { display: flex; gap: 4px; align-items: center; height: 16px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #c07ad8;
+      animation: dot 1.2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dot {
+      0%,60%,100% { transform: translateY(0); opacity: .5; }
+      30%          { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .pills {
+      position: fixed;
+      bottom: 20px;
+      display: flex;
+      gap: 8px;
+    }
+    .pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.65);
+      color: #9b7abf;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(200,170,230,0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="mic-icon">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="8" y="2" width="10" height="14" rx="5" fill="white"/>
+          <path d="M4 13c0 4.97 4.03 9 9 9s9-4.03 9-9" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <line x1="13" y1="22" x2="13" y2="26" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <line x1="9" y1="26" x2="17" y2="26" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Lyra</h1>
+      <p class="subtitle">Powered by Whisper · Llama · edge-tts</p>
+    </div>
+  </header>
+
+  <div class="btn-area">
+    <button id="recordBtn" type="button">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <rect x="4.5" y="1" width="6" height="8.5" rx="3" fill="white"/>
+        <path d="M2 7.5a5.5 5.5 0 0 0 11 0" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="7.5" y1="13" x2="7.5" y2="15" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      Hold to Talk
+    </button>
+    <p class="status-text" id="status">✦ Ready — hold the button to speak</p>
+  </div>
+
+  <div class="messages" id="chatBox">
+    <div id="bottom"></div>
+  </div>
+
+  <div class="pills">
+    <span class="pill">Whisper</span>
+    <span class="pill">Llama</span>
+    <span class="pill">edge-tts</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

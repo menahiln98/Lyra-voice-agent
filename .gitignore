@@ -1,0 +1,18 @@
+# API Keys - never push these
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Temp audio files generated at runtime
+temp_input_*.webm
+temp_output_*.mp3
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
